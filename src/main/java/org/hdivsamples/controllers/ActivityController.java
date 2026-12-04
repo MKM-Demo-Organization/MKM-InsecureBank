@@ -15,6 +15,7 @@ import org.hdivsamples.dao.CreditAccountDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.google.common.collect.Lists;
 
@@ -43,6 +45,13 @@ public class ActivityController {
 	ActivityDao activityDao;
 
 	Logger logger = LoggerFactory.getLogger(ActivityController.class);
+
+	private String validateCashAccountNumber(final String number) {
+		if (number != null && number.matches("\\d+")) {
+			return number;
+		}
+		throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid cash account number");
+	}
 
 	@RequestMapping
 	public String activity(final Model model, final Principal principal) {
@@ -66,18 +75,19 @@ public class ActivityController {
 	@RequestMapping("{account}/detail")
 	public String viewActivityByNumber(@PathVariable("account") final String number, final Model model, final Principal principal) {
 
+		String validatedNumber = validateCashAccountNumber(number);
 		CashAccount cashAccount = new CashAccount();
 		Account account = accountDao.findUsersByUsername(principal.getName()).get(0);
 		List<CashAccount> cashAccounts = cashaccountDao.findCashAccountsByUsername(principal.getName());
 
-		List<Transaction> firstCashAccountTransfers = activityDao.findTransactionsByCashAccountNumber(number);
+		List<Transaction> firstCashAccountTransfers = activityDao.findTransactionsByCashAccountNumber(validatedNumber);
 		List<Transaction> reverseFirstCashAccountTransfers = Lists.reverse(firstCashAccountTransfers);
 
 		model.addAttribute("account", account);
 		model.addAttribute("cashAccounts", cashAccounts);
 		model.addAttribute("cashAccount", cashAccount);
 		model.addAttribute("firstCashAccountTransfers", reverseFirstCashAccountTransfers);
-		model.addAttribute("actualCashAccountNumber", number);
+		model.addAttribute("actualCashAccountNumber", validatedNumber);
 
 		return "accountActivity";
 	}
@@ -99,7 +109,7 @@ public class ActivityController {
 	public String changeAccount(@Valid @ModelAttribute final CashAccount cashAccount, final BindingResult bindingResult, final Model model,
 			final Principal principal) {
 
-		String postNumber = cashAccount.getNumber();
+		String postNumber = validateCashAccountNumber(cashAccount.getNumber());
 
 		CashAccount cashAccountNewForm = new CashAccount();
 		Account account = accountDao.findUsersByUsername(principal.getName()).get(0);
