@@ -13,6 +13,7 @@ jobs:
       uses: actions/setup-java@v5
       with:
         java-version: ${{ matrix.java }}
+        distribution: 'temurin'
         java-package: jdk
         architecture: x64
         cache: 'maven'
