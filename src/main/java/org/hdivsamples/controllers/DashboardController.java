@@ -123,7 +123,7 @@ public class DashboardController {
 			final RedirectAttributes redirectAttributes) {
 		if (!imageFile.isEmpty()) {
 			try {
-				storageFacade.save(imageFile.getInputStream(), principal.getName() + ".png");
+				storageFacade.save(imageFile.getInputStream(), principal.getName().replaceAll("[^A-Za-z0-9_-]", "") + ".png");
 			}
 			catch (IOException e) {
 				e.printStackTrace();
