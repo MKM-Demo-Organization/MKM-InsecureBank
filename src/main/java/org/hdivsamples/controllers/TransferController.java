@@ -83,7 +83,7 @@ public class TransferController {
 	}
 
 	private String transferCheck(final Transfer transfer, final Model model, final HttpSession session, final Principal principal) {
-		Account account = accountDao.findUsersByUsername(principal.getName()).get(0);
+		Account account = accountDao.findUsersByUsername(principal.getName().replace("'", "''")).get(0);
 		model.addAttribute("account", account);
 		model.addAttribute("transferbean", transfer);
 		model.addAttribute("operationConfirm", new OperationConfirm());
@@ -94,8 +94,8 @@ public class TransferController {
 
 	private String transferConfirmation(final Transfer transfer, final Model model, final Principal principal, final String accountType) {
 
-		List<CashAccount> cashAccounts = cashaccountDao.findCashAccountsByUsername(principal.getName());
-		Account account = accountDao.findUsersByUsername(principal.getName()).get(0);
+		List<CashAccount> cashAccounts = cashaccountDao.findCashAccountsByUsername(principal.getName().replace("'", "''"));
+		Account account = accountDao.findUsersByUsername(principal.getName().replace("'", "''")).get(0);
 		double aux = transfer.getAmount();
 
 		if (aux == 0.0) {
