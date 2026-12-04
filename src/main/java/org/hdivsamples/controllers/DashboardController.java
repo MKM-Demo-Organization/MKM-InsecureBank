@@ -70,7 +70,7 @@ public class DashboardController {
 	@RequestMapping
 	public String activity(final Model model, final Principal principal) {
 
-		Account account = accountDao.findUsersByUsername(principal.getName()).get(0);
+		Account account = accountDao.findUsersByUsernamePrepared(principal.getName()).get(0);
 
 		List<CashAccount> cashAccounts = cashaccountDao.findCashAccountsByUsername(principal.getName());
 		List<CreditAccount> creditAccounts = creditaccountDao.findCreditAccountsByUsername(principal.getName());
@@ -84,7 +84,7 @@ public class DashboardController {
 	@RequestMapping(value = "/userDetail", method = RequestMethod.GET)
 	public String userDetail(final Model model, final Principal principal, @RequestParam(value = "username") final String username) {
 
-		Account account = accountDao.findUsersByUsername(username).get(0);
+		Account account = accountDao.findUsersByUsernamePrepared(username).get(0);
 		List<CreditAccount> creditAccounts = creditaccountDao.findCreditAccountsByUsername(principal.getName());
 
 		model.addAttribute("creditAccounts", creditAccounts);
@@ -138,7 +138,7 @@ public class DashboardController {
 	@RequestMapping(value = "/userDetail/certificate", method = RequestMethod.POST)
 	public void getCertificate(final HttpServletResponse response, final Account account) {
 
-		Account bdAccount = accountDao.findUsersByUsername(account.getUsername()).get(0);
+		Account bdAccount = accountDao.findUsersByUsernamePrepared(account.getUsername()).get(0);
 		File tmpFile = null;
 
 		try {
@@ -192,7 +192,7 @@ public class DashboardController {
 	@RequestMapping(value = "/userDetail/maliciouscertificate", method = RequestMethod.POST)
 	public void getMaliciousCertificate(final HttpServletResponse response, final Account account) {
 
-		Account bdAccount = accountDao.findUsersByUsername(account.getUsername()).get(0);
+		Account bdAccount = accountDao.findUsersByUsernamePrepared(account.getUsername()).get(0);
 
 		File tmpFile = null;
 		try {
